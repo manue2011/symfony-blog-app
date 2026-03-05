@@ -1,0 +1,222 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    <style>
+        .user-info-bar {
+            background: #e8eaf6;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .role-badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .role-admin {
+            background: #3949ab;
+            color: white;
+        }
+
+        .role-user {
+            background: #43a047;
+            color: white;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .article-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        .article-container h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #1a1a2e;
+        }
+
+        .article-meta {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 8px 16px;
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+
+        .article-meta span:first-child {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .article-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .article-actions a {
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #e8eaf6;
+            color: #3949ab;
+            transition: background 0.2s;
+        }
+
+        .article-actions a:hover { background: #c5cae9; }
+
+        .btn-delete {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #ffebee;
+            color: #e53935;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-delete:hover { background: #ffcdd2; }
+
+        /* Comentarios */
+        .comments-section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #1a1a2e;
+            border-bottom: 2px solid #e8eaf6;
+            padding-bottom: 10px;
+        }
+
+        .comment-card {
+            background: #f9f9f9;
+            border-left: 4px solid #3949ab;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: #3949ab;
+            font-size: 0.9rem;
+        }
+
+        .comment-date {
+            color: #999;
+            font-size: 0.82rem;
+            margin-left: 8px;
+        }
+
+        .comment-body {
+            margin-top: 8px;
+            font-size: 0.95rem;
+            color: #444;
+        }
+
+        /* Formulario */
+        .add-comment h3 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: #1a1a2e;
+        }
+
+        .add-comment textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 100px;
+            box-sizing: border-box;
+        }
+
+        .add-comment button {
+            margin-top: 12px;
+            padding: 10px 24px;
+            background: #3949ab;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-comment button:hover { background: #283593; }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="article-container">
+        {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+            <div class="user-info-bar">
+                👤 <strong>{{ app.user.email }}</strong>
+                &nbsp;|&nbsp;
+                🔑
+                {% if is_granted('ROLE_ADMIN') %}
+                    <span class="role-badge role-admin">ADMIN</span>
+                {% else %}
+                    <span class="role-badge role-user">USER</span>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <h1>{{ article.title }}</h1>
+
+        <div class="article-meta">
+            <span>Id</span>       <span>{{ article.id }}</span>
+            <span>Title</span>    <span>{{ article.title }}</span>
+            <span>Content</span>  <span>{{ article.content }}</span>
+            <span>CreatedAt</span><span>{{ article.createdAt|date('Y-m-d H:i:s') }}</span>
+        </div>
+
+        <div class="article-actions">
+            <a href="{{ path('app_article_index') }}" class="btn btn-secondary">← Volver</a>
+
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('app_article_edit', {id: article.id}) }}" class="btn btn-secondary">✏️ Editar</a>
+                <form method="post" action="{{ path('app_article_delete', {id: article.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ article.id) }}">
+                    <button class="btn btn-danger" type="submit">🗑 Eliminar</button>
+                </form>
+            {% endif %}
+        </div>
+
+
+        <div class="comments-section">
+            <h2>Comentarios ({{ article.comments|length }})</h2>
+
+            {% for comment in article.comments %}
+                <div class="comment-card">
+                    <span class="comment-author">{{ comment.user.email }}</span>
+                    <span class="comment-date">{{ comment.createdAt|date('Y-m-d H:i:s') }}</span>
+                    <p class="comment-body">{{ comment.content }}</p>
+                </div>
+            {% else %}
+                <p style="color:#999;">No hay comentarios aún.</p>
+            {% endfor %}
+        </div>
+    </div> {# ← cierre de article-container #}
+
+        {% endblock %}

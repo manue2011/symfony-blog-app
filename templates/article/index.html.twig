@@ -1,0 +1,283 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Article index{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .page-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            color: #1a1a2e;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+            display: inline-block;
+        }
+
+        .btn-primary  { background: #3949ab; color: white; }
+        .btn-primary:hover  { background: #283593; }
+        .btn-secondary { background: #e8eaf6; color: #3949ab; }
+        .btn-secondary:hover { background: #c5cae9; }
+        .btn-danger   { background: #ffebee; color: #e53935; border: none; cursor: pointer; }
+        .btn-danger:hover   { background: #ffcdd2; }
+        .btn-logout   { background: #fce4ec; color: #c62828; }
+        .btn-logout:hover   { background: #f8bbd0; }
+
+        /* Buscador */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .search-bar button {
+            padding: 10px 20px;
+            background: #3949ab;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+        }
+
+        .search-bar button:hover { background: #283593; }
+
+        /* Filtros categoría */
+        .category-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+
+        .category-filters strong {
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .category-filters a {
+            text-decoration: none;
+            padding: 5px 14px;
+            border-radius: 20px;
+            background: #e8eaf6;
+            color: #3949ab;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+
+        .category-filters a:hover { background: #c5cae9; }
+
+        /* Tabla */
+        .articles-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        .articles-table thead tr {
+            background: #3949ab;
+            color: white;
+        }
+
+        .articles-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .articles-table tbody tr {
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.15s;
+        }
+
+        .articles-table tbody tr:hover { background: #f9f9fc; }
+
+        .articles-table td {
+            padding: 12px 16px;
+            vertical-align: middle;
+            max-width: 250px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* Paginación */
+        .pagination-wrapper {
+            margin-top: 24px;
+            display: flex;
+            justify-content: center;
+        }
+        .user-info-bar {
+            background: #e8eaf6;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .role-badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .role-admin {
+            background: #3949ab;
+            color: white;
+        }
+
+        .role-user {
+            background: #43a047;
+            color: white;
+        }
+
+
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="page-container">
+        {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+            <div class="user-info-bar">
+                👤 <strong>{{ app.user.email }}</strong>
+                &nbsp;|&nbsp;
+                🔑
+                {% if is_granted('ROLE_ADMIN') %}
+                    <span class="role-badge role-admin">ADMIN</span>
+                {% else %}
+                    <span class="role-badge role-user">USER</span>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="page-header">
+            <h1>📝 Artículos</h1>
+            <div class="header-actions">
+                {% if not is_granted('IS_AUTHENTICATED_FULLY') %}
+                    <a class="btn btn-secondary" href="{{ path('app_login') }}">Iniciar sesión</a>
+                    <a class="btn btn-primary" href="{{ path('app_register') }}">Registrarse</a>
+                {% else %}
+                    <a class="btn btn-logout" href="{{ path('app_logout') }}">Cerrar sesión</a>
+                {% endif %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a class="btn btn-primary" href="{{ path('app_article_new') }}">+ Nuevo artículo</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <form class="search-bar" method="GET" action="{{ path('app_article_index') }}">
+            <input type="text" name="search" placeholder="Buscar artículos..."
+                   value="{{ app.request.query.get('search') }}">
+            <button type="submit">🔍 Buscar</button>
+        </form>
+
+        <div class="category-filters">
+            <strong>Categoría:</strong>
+            {% for category in categories %}
+                <a href="{{ path('app_article_index', {categoryId: category.id}) }}">{{ category.name }}</a>
+            {% endfor %}
+            <a href="{{ path('app_article_index') }}">Todos</a>
+        </div>
+
+        <table class="articles-table">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Título</th>
+                <th>Contenido</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for article in articles %}
+                <tr>
+                    <td>{{ article.id }}</td>
+                    <td>{{ article.title }}</td>
+                    <td>{{ article.content|slice(0, 60) }}...</td>
+                    <td>{{ article.createdAt ? article.createdAt|date('Y-m-d') : '' }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <a class="btn btn-secondary" href="{{ path('app_article_show', {'id': article.id}) }}">👁 Ver</a>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <a class="btn btn-secondary" href="{{ path('app_article_edit', {'id': article.id}) }}">✏️ Editar</a>
+                                <form method="post" action="{{ path('app_article_delete', {'id': article.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ article.id) }}">
+                                    <button class="btn btn-danger" type="submit">🗑</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" style="text-align:center; color:#999; padding: 24px;">Sin artículos encontrados.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="pagination-wrapper">
+            {{ knp_pagination_render(articles) }}
+        </div>
+
+    </div>
+{% endblock %}
