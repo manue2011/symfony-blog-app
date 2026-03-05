@@ -1,11 +1,121 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Article{% endblock %}
+{% block title %}Nuevo artículo{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .article-form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 720px;
+        }
+
+        .article-form-card h1 {
+            font-size: 1.6rem;
+            color: #1a1a2e;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            font-size: 0.88rem;
+            color: #3949ab;
+            text-decoration: none;
+        }
+
+        .back-link:hover { text-decoration: underline; }
+
+        .form-row {
+            margin-bottom: 16px;
+        }
+
+        .form-row label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #555;
+        }
+
+        .form-row input,
+        .form-row textarea,
+        .form-row select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+        }
+
+        .form-row textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: #3949ab;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover { background: #283593; }
+    </style>
+{% endblock %}
 
 {% block body %}
-    <h1>Create new Article</h1>
+    <div class="article-form-card">
+        <a href="{{ path('app_article_index') }}" class="back-link">← Volver al listado</a>
 
-    {{ include('article/_form.html.twig') }}
+        <h1>Nuevo artículo</h1>
 
-    <a href="{{ path('app_article_index') }}">back to list</a>
+        {{ form_start(form) }}
+        <div class="form-row">
+            {{ form_label(form.title) }}
+            {{ form_widget(form.title) }}
+            {{ form_errors(form.title) }}
+        </div>
+
+        <div class="form-row">
+            {{ form_label(form.content) }}
+            {{ form_widget(form.content) }}
+            {{ form_errors(form.content) }}
+        </div>
+
+        {# si tienes categoría u otros campos #}
+        {% if form.category is defined %}
+            <div class="form-row">
+                {{ form_label(form.category) }}
+                {{ form_widget(form.category) }}
+                {{ form_errors(form.category) }}
+            </div>
+        {% endif %}
+
+        {{ form_rest(form) }}
+
+        <button class="btn-submit">Crear artículo</button>
+        {{ form_end(form) }}
+    </div>
 {% endblock %}

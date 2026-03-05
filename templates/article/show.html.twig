@@ -196,12 +196,16 @@
 
             {% if is_granted('ROLE_ADMIN') %}
                 <a href="{{ path('app_article_edit', {id: article.id}) }}" class="btn btn-secondary">✏️ Editar</a>
-                <form method="post" action="{{ path('app_article_delete', {id: article.id}) }}">
+                <form method="post"
+                      action="{{ path('app_article_delete', {id: article.id}) }}"
+                      onsubmit="return confirm('¿Seguro que quieres borrar este artículo?');">
                     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ article.id) }}">
-                    <button class="btn btn-danger" type="submit">🗑 Eliminar</button>
+                    <button class="btn-delete" type="submit">🗑 Eliminar</button>
                 </form>
+
             {% endif %}
         </div>
+
 
 
         <div class="comments-section">
@@ -217,6 +221,33 @@
                 <p style="color:#999;">No hay comentarios aún.</p>
             {% endfor %}
         </div>
-    </div> {# ← cierre de article-container #}
 
-        {% endblock %}
+        <div class="add-comment">
+            {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+                <h3>Añadir comentario</h3>
+                {{ form_start(commentForm) }}
+                {{ form_widget(commentForm.content, {
+                    attr: { placeholder: 'Escribe tu comentario...' }
+                }) }}
+                <button type="submit">Publicar</button>
+                {{ form_end(commentForm) }}
+            {% else %}
+                <p style="
+                    background: #fff3e0;
+                    border-left: 4px solid #fb8c00;
+                    border-radius: 8px;
+                    padding: 14px 18px;
+                    color: #e65100;
+                    font-size: 0.95rem;
+                ">
+                    🔒 Debes
+                    <a href="{{ path('app_login') }}" style="color:#3949ab; font-weight:bold;">
+                        iniciar sesión
+                    </a>
+                    para dejar un comentario.
+                </p>
+            {% endif %}
+        </div>
+
+    </div> {# cierre de .article-container #}
+{% endblock %}

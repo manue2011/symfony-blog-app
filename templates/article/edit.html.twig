@@ -1,13 +1,148 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit Article{% endblock %}
+{% block title %}Editar artículo{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .article-form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 720px;
+        }
+
+        .article-form-card h1 {
+            font-size: 1.6rem;
+            color: #1a1a2e;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .top-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+        }
+
+        .back-link {
+            color: #3949ab;
+            text-decoration: none;
+        }
+
+        .back-link:hover { text-decoration: underline; }
+
+        .delete-form button {
+            background: #ffebee;
+            color: #e53935;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .form-row {
+            margin-bottom: 16px;
+        }
+
+        .form-row label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #555;
+        }
+
+        .form-row input,
+        .form-row textarea,
+        .form-row select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+        }
+
+        .form-row textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: #3949ab;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover { background: #283593; }
+    </style>
+{% endblock %}
 
 {% block body %}
-    <h1>Edit Article</h1>
+    <div class="article-form-card">
+        <div class="top-actions">
+            <a href="{{ path('app_article_index') }}" class="back-link">← Volver al listado</a>
 
-    {{ include('article/_form.html.twig', {'button_label': 'Update'}) }}
+            {# si tienes formulario de borrado separado, inclúyelo aquí #}
+            {% if is_granted('ROLE_ADMIN') %}
+                <form method="post"
+                      action="{{ path('app_article_delete', {id: article.id}) }}"
+                      onsubmit="return confirm('¿Seguro que quieres borrar este artículo?');"
+                      class="delete-form">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ article.id) }}">
+                    <button type="submit">🗑 Borrar</button>
+                </form>
+            {% endif %}
+        </div>
 
-    <a href="{{ path('app_article_index') }}">back to list</a>
+        <h1>Editar artículo</h1>
 
-    {{ include('article/_delete_form.html.twig') }}
+        {{ form_start(form) }}
+        <div class="form-row">
+            {{ form_label(form.title) }}
+            {{ form_widget(form.title) }}
+            {{ form_errors(form.title) }}
+        </div>
+
+        <div class="form-row">
+            {{ form_label(form.content) }}
+            {{ form_widget(form.content) }}
+            {{ form_errors(form.content) }}
+        </div>
+
+        {% if form.category is defined %}
+            <div class="form-row">
+                {{ form_label(form.category) }}
+                {{ form_widget(form.category) }}
+                {{ form_errors(form.category) }}
+            </div>
+        {% endif %}
+
+        {{ form_rest(form) }}
+
+        <button class="btn-submit">Guardar cambios</button>
+        {{ form_end(form) }}
+    </div>
 {% endblock %}
